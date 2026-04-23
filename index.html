@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ипотечный скоринг</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 24px; margin-bottom: 8px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .form { padding: 25px; }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-group small {
+            color: #888;
+            font-size: 11px;
+            margin-top: 3px;
+            display: block;
+        }
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .result {
+            display: none;
+            padding: 25px;
+            background: #f8f9fa;
+            border-top: 3px solid #667eea;
+        }
+        .result.active { display: block; }
+        .risk-number {
+            font-size: 42px;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .risk-low { color: #28a745; }
+        .risk-medium { color: #ffc107; }
+        .risk-high { color: #fd7e14; }
+        .risk-critical { color: #dc3545; }
+        .decision {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .dec-approve { background: #d4edda; color: #155724; }
+        .dec-conditional { background: #fff3cd; color: #856404; }
+        .dec-guarantee { background: #ffe5b4; color: #8b4513; }
+        .dec-reject { background: #f8d7da; color: #721c24; }
+        .scale {
+            display: flex;
+            height: 35px;
+            border-radius: 18px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        .scale-seg {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .seg1 { background: #28a745; }
+        .seg2 { background: #ffc107; color: #333; }
+        .seg3 { background: #fd7e14; }
+        .seg4 { background: #dc3545; }
+        .marker {
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 12px solid #333;
+            margin: -5px auto 0;
+            transition: margin-left 0.5s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏠 Ипотечный скоринг</h1>
+            <p>Оценка кредитного риска</p>
+        </div>
+        
+        <div class="form">
+            <div class="form-group">
+                <label>Возраст</label>
+                <input type="number" id="age" value="35" min="18" max="80">
+            </div>
+            <div class="form-group">
+                <label>Доход (руб/мес)</label>
+                <input type="number" id="income" value="50000" min="10000">
+            </div>
+            <div class="form-group">
+                <label>Стаж работы (месяцев)</label>
+                <input type="number" id="experience" value="12" min="0">
+            </div>
+            <div class="form-group">
+                <label>Кредитный скоринг</label>
+                <input type="number" id="creditScore" value="550" min="300" max="850">
+                <small>300 (плохо) — 850 (отлично)</small>
+            </div>
+            <div class="form-group">
+                <label>Доля долга в доходе (DTI)</label>
+                <input type="number" id="dti" value="0.45" min="0.1" max="0.9" step="0.01">
+                <small>0.1 = 10%, 0.5 = 50%</small>
+            </div>
+            <div class="form-group">
+                <label>LTV (Loan-to-Value)</label>
+                <input type="number" id="ltv" value="0.80" min="0.3" max="0.95" step="0.01">
+                <small>сумма кредита / стоимость квартиры</small>
+            </div>
+            <div class="form-group">
+                <label>Была ли ипотека раньше</label>
+                <select id="hadMortgage">
+                    <option value="0">Нет</option>
+                    <option value="1">Да</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Семейное положение</label>
+                <select id="marital">
+                    <option value="0">Холост/Не замужем</option>
+                    <option value="1">Женат/Замужем</option>
+                    <option value="2">Разведён/Разведена</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Образование</label>
+                <select id="education">
+                    <option value="0">Среднее</option>
+                    <option value="1">Среднее специальное</option>
+                    <option value="2">Неполное высшее</option>
+                    <option value="3" selected>Высшее</option>
+                </select>
+            </div>
+            
+            <button class="btn" onclick="calculate()">📊 Рассчитать риск</button>
+        </div>
+        
+        <div class="result" id="result">
+            <div style="text-align:center; color:#666; font-size:12px; text-transform:uppercase; letter-spacing:1px;">
+                Вероятность дефолта
+            </div>
+            <div class="risk-number" id="riskValue">0%</div>
+            
+            <div class="scale">
+                <div class="scale-seg seg1">НИЗКИЙ</div>
+                <div class="scale-seg seg2">СРЕДНИЙ</div>
+                <div class="scale-seg seg3">ПОВЫШ.</div>
+                <div class="scale-seg seg4">ВЫСОКИЙ</div>
+            </div>
+            <div class="marker" id="marker" style="margin-left:0%"></div>
+            
+            <div class="decision" id="decision">Решение</div>
+        </div>
+    </div>
+
+    <script>
+        const COEFF = {
+            age: 0.0439, income: -0.1872, experience: -0.1583,
+            creditScore: -0.0640, dti: 0.6346, ltv: 0.0440,
+            hadMortgage: 0.0490, marital: -0.0428, education: -0.1417
+        };
+        const INTERCEPT = -2.0456;
+        const MEANS = {
+            age: 43.5, income: 60000, experience: 60, creditScore: 575,
+            dti: 0.35, ltv: 0.68, hadMortgage: 0.3, marital: 1.0, education: 1.9
+        };
+        const STDS = {
+            age: 12.3, income: 25000, experience: 48, creditScore: 145,
+            dti: 0.14, ltv: 0.18, hadMortgage: 0.46, marital: 0.75, education: 1.0
+        };
+
+        function calculate() {
+            const v = {
+                age: parseFloat(document.getElementById('age').value),
+                income: parseFloat(document.getElementById('income').value),
+                experience: parseFloat(document.getElementById('experience').value),
+                creditScore: parseFloat(document.getElementById('creditScore').value),
+                dti: parseFloat(document.getElementById('dti').value),
+                ltv: parseFloat(document.getElementById('ltv').value),
+                hadMortgage: parseFloat(document.getElementById('hadMortgage').value),
+                marital: parseFloat(document.getElementById('marital').value),
+                education: parseFloat(document.getElementById('education').value)
+            };
+
+            let score = INTERCEPT;
+            for (let f in COEFF) {
+                score += COEFF[f] * ((v[f] - MEANS[f]) / STDS[f]);
+            }
+            const prob = 1 / (1 + Math.exp(-score));
+
+            document.getElementById('result').classList.add('active');
+            
+            const rv = document.getElementById('riskValue');
+            rv.textContent = (prob * 100).toFixed(1) + '%';
+            
+            const dec = document.getElementById('decision');
+            const mark = document.getElementById('marker');
+            
+            if (prob < 0.05) {
+                rv.className = 'risk-number risk-low';
+                dec.className = 'decision dec-approve';
+                dec.textContent = '✅ ОДОБРИТЬ — Базовая ставка';
+            } else if (prob < 0.15) {
+                rv.className = 'risk-number risk-medium';
+                dec.className = 'decision dec-conditional';
+                dec.textContent = '⚠️ УСЛОВНО — +1.5% к ставке';
+            } else if (prob < 0.30) {
+                rv.className = 'risk-number risk-high';
+                dec.className = 'decision dec-guarantee';
+                dec.textContent = '📋 ДОП. ОБЕСПЕЧЕНИЕ — +3% + поручитель';
+            } else {
+                rv.className = 'risk-number risk-critical';
+                dec.className = 'decision dec-reject';
+                dec.textContent = '❌ ОТКАЗАТЬ';
+            }
+            
+            mark.style.marginLeft = Math.min(prob * 100, 100) + '%';
+        }
+    </script>
+</body>
+</html>
